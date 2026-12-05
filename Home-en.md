@@ -30,7 +30,7 @@ An **offline Android multiplication-table game** for practicing the 2–9 tables
 | --- | --- |
 | [Game Guide](Game-Guide) | Practice ranges, answer input, game modes, times table, screen-by-screen usage, wrong-answer notebook, sound and vibration settings |
 | [Scoring, Stars & Ranking](Scoring-Stars-and-Ranking) | Score and combo formula, table-mastery star criteria, 60-second time-attack Hall of Fame, fastest 10-question ranking rules |
-| [Architecture & Database](Architecture-and-Database) | Package structure and layer rules, manual DI, Room DB v1→v4 tables and migrations, test strategy, build and CI |
+| [Architecture & Database](Architecture-and-Database) | Tech stack, repository and package layout with layer rules, manual DI, Room DB v1→v4 tables and migrations, test strategy, build and CI |
 | [Release History](Release-History) | Release tags, dates, and highlights from `v0.0.1` to `v0.9.0` |
 
 ## Download
