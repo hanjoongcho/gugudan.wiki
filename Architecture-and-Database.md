@@ -8,6 +8,8 @@
 - One `StateFlow<GugudanUiState>` in `GugudanViewModel` is the single source of truth (SSOT) for screen state; the UI reads it and reports back only through callbacks.
 - Dependency injection is **manual**, wired in `GugudanApplication`. There is no server, account, or network; every record stays on the device in a Room DB and `SharedPreferences`.
 
+## 2. Tech stack
+
 | Item | Actual value | Source file |
 | --- | --- | --- |
 | Language | Kotlin 2.4.21 | `gradle/libs.versions.toml` |
@@ -24,7 +26,72 @@
 | CI | GitHub Actions — tests, signed APK build, and Release upload on a `v*` tag | `.github/workflows/gugudan-release-apk.yml` |
 | License | GPL-3.0 | `LICENSE` |
 
-## 2. Package structure
+## 3. Repository layout
+
+The whole folder layout the README used to show. Files and roles under `app/src/main/java` are in section 4, the DB schema and migrations in section 8, and the test arrangement in section 12.
+
+```text
+gugudan/
+├── app/
+│   ├── build.gradle.kts                     # app module setup (SDK, release signing, version, dependencies)
+│   ├── schemas/
+│   │   └── me.blog.korn123.gugudan.data.local.GugudanDatabase/
+│   │       ├── 1.json                       # version 1 · wrong_answers
+│   │       ├── 2.json                       # version 2 · table_mastery added (MIGRATION_1_2)
+│   │       ├── 3.json                       # version 3 · hall_of_fame_entries added (MIGRATION_2_3)
+│   │       └── 4.json                       # version 4 · speed_ranking_entries added (MIGRATION_3_4)
+│   └── src/
+│       ├── main/
+│       │   ├── AndroidManifest.xml
+│       │   ├── java/me/blog/korn123/gugudan/ # see the package structure in section 4
+│       │   └── res/                          # screen text (Korean/English), icons, theme, sfx (raw/sfx_*.wav)
+│       └── test/java/me/blog/korn123/gugudan/
+│           ├── FakeHallOfFameDao.kt          # in-memory fake Hall of Fame DAO
+│           ├── FakeSpeedRankingDao.kt        # in-memory fake fastest-time ranking DAO
+│           ├── FakeTableMasteryDao.kt        # in-memory fake table-mastery DAO
+│           ├── FakeWrongAnswerDao.kt         # in-memory fake wrong-answer DAO
+│           ├── FeedbackRulesTest.kt          # correct, wrong, combo and new-record feedback decisions
+│           ├── FeedbackSettingsRepositoryTest.kt # sound and vibration settings persistence
+│           ├── GugudanDatabaseMigrationTest.kt # 1→2, 2→3 and 3→4 migrations
+│           ├── GugudanEngineTest.kt          # question generation and scoring
+│           ├── HallOfFameNicknameRepositoryTest.kt # last-nickname persistence and normalisation
+│           ├── HallOfFameRepositoryTest.kt   # registration, top 10 retention, combination split
+│           ├── HallOfFameRoomTest.kt         # Hall of Fame persistence under Robolectric
+│           ├── HallOfFameRulesTest.kt        # ordering, top 10 cut-off and nickname rules
+│           ├── HallOfFameSessionTest.kt      # registration eligibility and accuracy
+│           ├── MultiplicationTableTest.kt    # times-table data
+│           ├── SpeedRankingRepositoryTest.kt # registration, top 10 retention, combination split
+│           ├── SpeedRankingRoomTest.kt       # fastest-time persistence under Robolectric
+│           ├── SpeedRankingRulesTest.kt      # time format, 10/10 gate, ordering and top 10
+│           ├── SpeedRankingSessionTest.kt    # timing and registration-state decisions
+│           ├── SpeedStopwatchTest.kt         # elapsed time over a monotonic clock
+│           ├── TableMasteryRepositoryTest.kt # best-record retention and mapping
+│           ├── TableMasteryRoomTest.kt       # table-mastery persistence under Robolectric
+│           ├── TableMasteryRulesTest.kt      # star thresholds and the no-regression rule
+│           ├── TableMasterySessionTest.kt    # single-table practice completion
+│           ├── TableScopeTest.kt             # range switching and the three-digit keypad
+│           ├── WrongAnswerDaoTest.kt         # accumulation, reactivation, release and ordering
+│           ├── WrongAnswerRepositoryTest.kt  # Entity→Summary mapping
+│           ├── WrongAnswerReviewTest.kt      # review question building and session flow
+│           └── WrongAnswerRoomTest.kt        # real Room DB persistence under Robolectric
+├── docs/images/                              # README screenshots (home, wrong answers, play, result, Hall of Fame; Korean/English)
+├── gradle/
+│   ├── libs.versions.toml                    # dependency version catalog
+│   └── wrapper/gradle-wrapper.properties
+├── .github/workflows/gugudan-release-apk.yml # release APK build and publish workflow
+├── AGENTS.md                                 # working conventions for AI coding agents
+├── README.md                                 # README (Korean)
+├── README.en.md                              # README (English)
+├── LICENSE                                   # GPL-3.0
+├── build.gradle.kts
+├── settings.gradle.kts
+└── gradlew / gradlew.bat
+```
+
+- Tests live only in `app/src/test` (JVM): 24 test classes and 4 in-memory fake DAOs.
+- The schema JSON is exported to `app/schemas` by KSP's `room.schemaLocation`; every DB change commits the new `N+1.json` along with it.
+
+## 4. Package structure
 
 ```text
 app/src/main/java/me/blog/korn123/gugudan/
@@ -80,7 +147,7 @@ app/schemas/me.blog.korn123.gugudan.data.local.GugudanDatabase/
 └── 4.json   # version 4 · speed_ranking_entries added
 ```
 
-## 3. Layer rules
+## 5. Layer rules
 
 | Layer | Responsibility | May reference | Must not |
 | --- | --- | --- | --- |
@@ -105,7 +172,7 @@ grep -rn "import android\|import androidx" \
   app/src/main/java/me/blog/korn123/gugudan/domain
 ```
 
-## 4. State management and navigation
+## 6. State management and navigation
 
 - `GugudanViewModel._uiState` is the only source of truth for game progress. Combo, score, question index, and timers are never kept separately inside composables.
 - `MainActivity` subscribes with `collectAsStateWithLifecycle()` and passes state and callbacks to `GugudanApp` (stateful). The screen composables (`HomeScreen`, `TableScreen`, `WrongAnswerScreen`, `HallOfFameScreen`, `PlayScreen`, `ResultScreen`) are all `private` and stateless.
@@ -113,7 +180,7 @@ grep -rn "import android\|import androidx" \
 - Timers and delayed transitions belong to the ViewModel's `timerJob`·`advanceJob`, and system back is handled in one place, the `BackHandler` in `GugudanApp`: during focused wrong-answer practice it returns to the notebook, otherwise it returns home.
 - Only transient UI state that need not be stored (for example whether the clear-records confirmation dialog is showing) uses `remember { mutableStateOf(...) }`.
 
-## 5. Manual dependency injection
+## 7. Manual dependency injection
 
 ```kotlin
 class GugudanApplication : Application() {
@@ -132,7 +199,7 @@ class GugudanViewModel @JvmOverloads constructor(
 - The ViewModel takes dependencies through constructor injection with default arguments; `@JvmOverloads` lets `by viewModels()` in `MainActivity` construct it without arguments.
 - Eight legacy `private fun Application.default*()` fallbacks remain for compatibility. New dependencies go on `GugudanApplication` as properties rather than adding more fallbacks.
 
-## 6. Room DB schema (v1 → v4)
+## 8. Room DB schema (v1 → v4)
 
 `@Database(exportSchema = true)` plus `ksp { arg("room.schemaLocation", "$projectDir/schemas") }` exports the schema into `app/schemas/`. The database file is `gugudan.db` and is opened only through the `GugudanDatabase.getInstance(context)` singleton (`@Volatile` + `synchronized`).
 
@@ -214,7 +281,7 @@ class GugudanViewModel @JvmOverloads constructor(
 - Reads are `Flow<T>` (observed) or `suspend` (one-shot); writes are `suspend`. The app code never uses `allowMainThreadQueries()` (only tests do).
 - Keeping the top 10 (`insert` + `trim`) runs inside one `@Transaction`.
 
-## 7. SharedPreferences
+## 9. SharedPreferences
 
 | Key | Stored value | Written by |
 | --- | --- | --- |
@@ -225,7 +292,7 @@ class GugudanViewModel @JvmOverloads constructor(
 
 The file is a single `gugudan_prefs`, and key strings live only in `companion object` constants on the writing side.
 
-## 8. Sound and vibration
+## 10. Sound and vibration
 
 - Feedback kinds are managed as `FeedbackCue` (`CORRECT`·`WRONG`·`COMBO`·`GAME_OVER`·`NEW_RECORD`), and which cue to emit is decided by pure functions in `domain/FeedbackRules.kt`. The combo milestone interval is `COMBO_MILESTONE_STEP = 5`.
 - `FeedbackRules.plan(cue, settings)` turns the settings into a playback plan, and `FeedbackPlayer.play(plan)` plays exactly that plan. With both toggles off, `plan` is `null`.
@@ -233,13 +300,13 @@ The file is a single `gugudan_prefs`, and key strings live only in `companion ob
 - Vibration uses only `VibrationEffect.createWaveform`, available from `minSdk 26`, and keeps the `VIBRATE` permission.
 - Every playback path is wrapped in `runCatching`, so a missing device or a failed playback never interrupts the game. `FeedbackPlayer` is released in `ViewModel.onCleared()`.
 
-## 9. Strings and localisation
+## 11. Strings and localisation
 
 - On-screen text comes in two matching sets, `res/values/strings.xml` (Korean) and `res/values-en/strings.xml` (English), with the same number of `<string>`·`<plurals>` entries and the same format arguments (121 `<string>` entries each as of 2026-12-05).
 - All on-screen text lives in resources; `ui/` hardcodes no strings. Counts use `pluralStringResource()`, and dates use a device-locale formatter.
 - `model`·`domain`·the ViewModel carry no on-screen text; they only pass the condition that chooses wording.
 
-## 10. Test strategy
+## 12. Test strategy
 
 All tests live in `app/src/test` (JVM); there is no `app/src/androidTest` source set and no Compose UI test. As of `origin/main` (commit `aed6a4c`) on 2026-12-05 there are **24 test classes plus 4 in-memory fake DAOs, with 137 `@Test` methods**.
 
@@ -260,14 +327,14 @@ All tests live in `app/src/test` (JVM); there is no `app/src/androidTest` source
 ./gradlew testDebugUnitTest assembleDebug   # minimum check before a PR
 ```
 
-## 11. Build and CI
+## 13. Build and CI
 
 - JDK 17 and Android SDK platform 37 are required. Because `compileSdk` is 37, a missing platform fails the build first.
 - Release signing turns on only when all of `ANDROID_KEYSTORE_PATH`·`ANDROID_KEYSTORE_PASSWORD`·`ANDROID_KEY_ALIAS`·`ANDROID_KEY_PASSWORD` are set; otherwise an unsigned APK is produced, which is expected.
 - `.github/workflows/gugudan-release-apk.yml` runs on a `v*` tag push (or manually), sets up JDK 17 and SDK 37, runs `./gradlew testDebugUnitTest assembleRelease`, verifies the signature with `apksigner`, and attaches `app-release.apk` to the GitHub Release. The required secrets are `KEYSTORE_BASE64`·`KEYSTORE_PASSWORD`·`KEY_ALIAS`·`KEY_PASSWORD`.
 - The tag name minus `v` becomes the `versionName` (`v0.9.0` → `0.9.0`).
 
-## 12. What this repository does not have
+## 14. What this repository does not have
 
 The following are absent from the current code and dependencies. Do not describe them as present.
 

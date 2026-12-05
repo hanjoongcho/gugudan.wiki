@@ -8,6 +8,8 @@
 - 화면 상태는 `GugudanViewModel`의 `StateFlow<GugudanUiState>` 하나가 유일한 진실 공급원(SSOT)이고, UI는 상태를 읽고 콜백으로만 위로 알립니다.
 - DI는 `GugudanApplication`이 만드는 **수동 DI**입니다. 서버·계정·네트워크가 없고 모든 기록이 기기 안 Room DB와 `SharedPreferences`에 남습니다.
 
+## 2. 기술 스택
+
 | 항목 | 실제 값 | 근거 파일 |
 | --- | --- | --- |
 | 언어 | Kotlin 2.4.21 | `gradle/libs.versions.toml` |
@@ -24,7 +26,72 @@
 | CI | GitHub Actions — `v*` 태그 시 테스트·서명 APK 빌드·Release 첨부 | `.github/workflows/gugudan-release-apk.yml` |
 | 라이선스 | GPL-3.0 | `LICENSE` |
 
-## 2. 패키지 구조
+## 3. 저장소 구조
+
+README가 보여 주던 폴더 구성 전체입니다. `app/src/main/java` 아래 패키지별 파일과 역할은 4절, DB 스키마·마이그레이션은 8절, 테스트 구성은 12절에 있습니다.
+
+```text
+gugudan/
+├── app/
+│   ├── build.gradle.kts                     # 앱 모듈 설정 (SDK, 릴리스 서명, 버전, 의존성)
+│   ├── schemas/
+│   │   └── me.blog.korn123.gugudan.data.local.GugudanDatabase/
+│   │       ├── 1.json                       # 버전 1 · wrong_answers
+│   │       ├── 2.json                       # 버전 2 · table_mastery 추가 (MIGRATION_1_2)
+│   │       ├── 3.json                       # 버전 3 · hall_of_fame_entries 추가 (MIGRATION_2_3)
+│   │       └── 4.json                       # 버전 4 · speed_ranking_entries 추가 (MIGRATION_3_4)
+│   └── src/
+│       ├── main/
+│       │   ├── AndroidManifest.xml
+│       │   ├── java/me/blog/korn123/gugudan/ # 4절 패키지 구조 참고
+│       │   └── res/                          # 화면 문구(한/영), 아이콘, 테마, 효과음(raw/sfx_*.wav)
+│       └── test/java/me/blog/korn123/gugudan/
+│           ├── FakeHallOfFameDao.kt          # 명예의 전당 DAO 테스트용 페이크 구현
+│           ├── FakeSpeedRankingDao.kt        # 최단시간 랭킹 DAO 테스트용 페이크 구현
+│           ├── FakeTableMasteryDao.kt        # 단별 정복 DAO 테스트용 페이크 구현
+│           ├── FakeWrongAnswerDao.kt         # 오답 노트 DAO 테스트용 페이크 구현
+│           ├── FeedbackRulesTest.kt          # 정답·오답·콤보·신기록 피드백 판정 테스트
+│           ├── FeedbackSettingsRepositoryTest.kt # 소리·진동 설정 저장·유지 테스트
+│           ├── GugudanDatabaseMigrationTest.kt # 버전 1→2·2→3·3→4 마이그레이션 테스트
+│           ├── GugudanEngineTest.kt          # 문제 생성·점수 계산 단위 테스트
+│           ├── HallOfFameNicknameRepositoryTest.kt # 최근 닉네임 저장·정규화 테스트
+│           ├── HallOfFameRepositoryTest.kt   # 명예의 전당 등록·Top 10 유지·조합 분리 테스트
+│           ├── HallOfFameRoomTest.kt         # Robolectric 위 명예의 전당 영속성 테스트
+│           ├── HallOfFameRulesTest.kt        # 순위 정렬·Top 10 컷오프·닉네임 규칙 테스트
+│           ├── HallOfFameSessionTest.kt      # 명예의 전당 등록 가능 조건·정확도 계산 테스트
+│           ├── MultiplicationTableTest.kt    # 구구단 표 데이터 테스트
+│           ├── SpeedRankingRepositoryTest.kt # 최단시간 등록·Top 10 유지·조합 분리 테스트
+│           ├── SpeedRankingRoomTest.kt       # Robolectric 위 최단시간 영속성 테스트
+│           ├── SpeedRankingRulesTest.kt      # 소요 시간 포맷·10/10 만점 조건·정렬·Top 10 테스트
+│           ├── SpeedRankingSessionTest.kt    # 최단시간 측정·등록 가능 상태 판정 테스트
+│           ├── SpeedStopwatchTest.kt         # 단조 시계 기반 소요 시간 측정 테스트
+│           ├── TableMasteryRepositoryTest.kt # 단별 최고 기록 갱신·매핑 테스트
+│           ├── TableMasteryRoomTest.kt       # Robolectric 위 단별 정복 영속성 테스트
+│           ├── TableMasteryRulesTest.kt      # 별점 기준·퇴행 방지 규칙 테스트
+│           ├── TableMasterySessionTest.kt    # 단별 연습 완료 판정 테스트
+│           ├── TableScopeTest.kt             # 연습 범위 전환·키패드 3자리 테스트
+│           ├── WrongAnswerDaoTest.kt         # 오답 누적·재활성화·복습 해제·정렬 테스트
+│           ├── WrongAnswerRepositoryTest.kt  # Entity→Summary 매핑 테스트
+│           ├── WrongAnswerReviewTest.kt      # 복습 문제 구성·세션 전환 테스트
+│           └── WrongAnswerRoomTest.kt        # Robolectric 위 실제 Room DB 영속성 테스트
+├── docs/images/                              # README 스크린샷 (홈·오답 노트·플레이·결과·명예의 전당, 한국어/영어)
+├── gradle/
+│   ├── libs.versions.toml                    # 의존성 버전 카탈로그
+│   └── wrapper/gradle-wrapper.properties
+├── .github/workflows/gugudan-release-apk.yml # 릴리스 APK 빌드·배포 워크플로
+├── AGENTS.md                                 # AI 코딩 에이전트용 작업 컨벤션
+├── README.md                                 # README (한국어)
+├── README.en.md                              # README (English)
+├── LICENSE                                   # GPL-3.0
+├── build.gradle.kts
+├── settings.gradle.kts
+└── gradlew / gradlew.bat
+```
+
+- 테스트는 `app/src/test`(JVM)에만 있고, 테스트 클래스 24개와 메모리 Fake DAO 4개로 이루어져 있습니다.
+- 스키마 JSON은 KSP의 `room.schemaLocation`이 `app/schemas`로 내보내고, DB를 바꿀 때마다 새 `N+1.json`을 같은 커밋에 넣습니다.
+
+## 4. 패키지 구조
 
 ```text
 app/src/main/java/me/blog/korn123/gugudan/
@@ -80,7 +147,7 @@ app/schemas/me.blog.korn123.gugudan.data.local.GugudanDatabase/
 └── 4.json   # 버전 4 · speed_ranking_entries 추가
 ```
 
-## 3. 계층 규칙
+## 5. 계층 규칙
 
 | 계층 | 책임 | 참조 가능 | 금지 |
 | --- | --- | --- | --- |
@@ -105,7 +172,7 @@ grep -rn "import android\|import androidx" \
   app/src/main/java/me/blog/korn123/gugudan/domain
 ```
 
-## 4. 상태 관리와 화면 전환
+## 6. 상태 관리와 화면 전환
 
 - `GugudanViewModel._uiState`가 게임 진행 상태의 유일한 진실 공급원입니다. 콤보·점수·문제 인덱스·타이머를 컴포저블 안에 따로 저장하지 않습니다.
 - `MainActivity`가 `collectAsStateWithLifecycle()`로 구독하고, 상태와 콜백을 `GugudanApp`(Stateful)에 넘깁니다. 화면 컴포저블(`HomeScreen`, `TableScreen`, `WrongAnswerScreen`, `HallOfFameScreen`, `PlayScreen`, `ResultScreen`)은 모두 `private` Stateless입니다.
@@ -113,7 +180,7 @@ grep -rn "import android\|import androidx" \
 - 타이머·지연 이동은 ViewModel의 `timerJob`·`advanceJob`이 담당하고, 시스템 뒤로 가기는 `GugudanApp`의 `BackHandler` 한 곳에서 처리합니다. 오답 집중 연습 중이면 오답 노트로, 그 외에는 홈으로 돌아갑니다.
 - 저장할 필요 없는 일시적 UI 상태(기록 초기화 확인 다이얼로그 노출 등)만 `remember { mutableStateOf(...) }`로 둡니다.
 
-## 5. 수동 DI
+## 7. 수동 DI
 
 ```kotlin
 class GugudanApplication : Application() {
@@ -132,7 +199,7 @@ class GugudanViewModel @JvmOverloads constructor(
 - ViewModel은 생성자 주입 + 기본 인자로 받고, `@JvmOverloads` 덕분에 `MainActivity`의 `by viewModels()`가 인자 없이 생성할 수 있습니다.
 - 기존 코드 호환용 `private fun Application.default*()` 폴백 8개가 남아 있습니다. 새 의존성은 이 폴백을 늘리지 않고 `GugudanApplication` 프로퍼티로 추가합니다.
 
-## 6. Room DB 스키마 (v1 → v4)
+## 8. Room DB 스키마 (v1 → v4)
 
 `@Database(exportSchema = true)` + `ksp { arg("room.schemaLocation", "$projectDir/schemas") }`로 스키마를 `app/schemas/`에 내보냅니다. DB 파일 이름은 `gugudan.db`이고 `GugudanDatabase.getInstance(context)` 싱글턴(`@Volatile` + `synchronized`)으로만 엽니다.
 
@@ -214,7 +281,7 @@ class GugudanViewModel @JvmOverloads constructor(
 - 조회는 `Flow<T>`(관찰) 또는 `suspend`(단발), 쓰기는 `suspend`입니다. 앱 코드에 `allowMainThreadQueries()`는 없습니다(테스트에서만 허용).
 - 순위 유지(`insert` + `trim`)는 `@Transaction` 안에서 한 번에 처리합니다.
 
-## 7. SharedPreferences
+## 9. SharedPreferences
 
 | 키 | 저장 값 | 쓰는 곳 |
 | --- | --- | --- |
@@ -225,7 +292,7 @@ class GugudanViewModel @JvmOverloads constructor(
 
 파일 이름은 `gugudan_prefs` 하나이고, 키 문자열은 쓰는 쪽 `companion object` 상수로만 관리합니다.
 
-## 8. 소리·진동 구현
+## 10. 소리·진동 구현
 
 - 피드백 종류는 `FeedbackCue`(`CORRECT`·`WRONG`·`COMBO`·`GAME_OVER`·`NEW_RECORD`)로 관리하고, 어떤 큐를 낼지는 `domain/FeedbackRules.kt`의 순수 함수가 정합니다. 콤보 마일스톤 간격은 `COMBO_MILESTONE_STEP = 5`입니다.
 - 설정을 반영한 재생 계획은 `FeedbackRules.plan(cue, settings)`이 만들고, `FeedbackPlayer.play(plan)`은 그 계획대로만 재생합니다. 둘 다 꺼져 있으면 `plan`이 `null`입니다.
@@ -233,13 +300,13 @@ class GugudanViewModel @JvmOverloads constructor(
 - 진동은 `minSdk 26`에서 쓸 수 있는 `VibrationEffect.createWaveform`만 쓰고 `VIBRATE` 권한을 유지합니다.
 - 재생 경로는 전부 `runCatching`으로 감싸 장치가 없거나 실패해도 게임이 끊기지 않습니다. `FeedbackPlayer`는 `ViewModel.onCleared()`에서 `release()`로 반납합니다.
 
-## 9. 문자열과 다국어
+## 11. 문자열과 다국어
 
 - 화면 문구는 `res/values/strings.xml`(한국어)과 `res/values-en/strings.xml`(영어) 두 벌이고, `<string>`·`<plurals>` 개수와 포맷 인자가 1:1로 같습니다(각 121개 `<string>`, 2026-12-05 기준).
 - 화면 문구는 전부 리소스에 있고 `ui/`에 하드코딩하지 않습니다. 수량 문구는 `pluralStringResource()`, 날짜는 기기 로케일 포맷터를 씁니다.
 - `model`·`domain`·ViewModel은 화면 문구를 갖지 않고, 문구를 고르는 조건만 상태로 넘깁니다.
 
-## 10. 테스트 전략
+## 12. 테스트 전략
 
 테스트는 모두 `app/src/test`(JVM)에 있고 `app/src/androidTest` 소스셋과 Compose UI 테스트는 없습니다. 2026-12-05 `origin/main`(커밋 `aed6a4c`) 기준 **테스트 클래스 24개와 메모리 Fake DAO 4개, `@Test` 137개**입니다.
 
@@ -260,14 +327,14 @@ class GugudanViewModel @JvmOverloads constructor(
 ./gradlew testDebugUnitTest assembleDebug   # PR 전 최소 검증
 ```
 
-## 11. 빌드와 CI
+## 13. 빌드와 CI
 
 - JDK 17과 Android SDK 플랫폼 37이 필요합니다. `compileSdk`가 37이라 플랫폼이 없으면 빌드가 먼저 실패합니다.
 - 릴리스 서명은 환경 변수 `ANDROID_KEYSTORE_PATH`·`ANDROID_KEYSTORE_PASSWORD`·`ANDROID_KEY_ALIAS`·`ANDROID_KEY_PASSWORD`가 모두 있을 때만 켜지고, 없으면 서명되지 않은 APK가 나옵니다(정상 동작).
 - `.github/workflows/gugudan-release-apk.yml`은 `v*` 태그 푸시(또는 수동 실행) 시 JDK 17·SDK 37을 준비하고 `./gradlew testDebugUnitTest assembleRelease`를 실행한 뒤, `apksigner`로 서명을 검증하고 `app-release.apk`를 GitHub Release에 첨부합니다. 필요한 시크릿은 `KEYSTORE_BASE64`·`KEYSTORE_PASSWORD`·`KEY_ALIAS`·`KEY_PASSWORD` 네 가지입니다.
 - 태그 이름에서 `v`를 뗀 값이 `versionName`이 됩니다(`v0.9.0` → `0.9.0`).
 
-## 12. 이 저장소에 없는 것
+## 14. 이 저장소에 없는 것
 
 아래 기술은 현재 코드·의존성에 없습니다. 있는 것처럼 설명하지 않습니다.
 
