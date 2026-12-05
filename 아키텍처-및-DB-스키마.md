@@ -167,9 +167,9 @@ class GugudanViewModel @JvmOverloads constructor(
 
 | 컬럼 | 타입 | 설명 |
 | --- | --- | --- |
-| `dan` | INTEGER | 단(2~9). **기본키** |
+| `dan` | INTEGER | 단(2\~9). **기본키** |
 | `best_accuracy` | INTEGER | 최고 정확도(%) |
-| `best_stars` | INTEGER | 최고 별 수(0~3) |
+| `best_stars` | INTEGER | 최고 별 수(0\~3) |
 | `attempt_count` | INTEGER | 연습 완료 횟수 |
 | `last_played_at` | INTEGER | 마지막 연습 시각 |
 

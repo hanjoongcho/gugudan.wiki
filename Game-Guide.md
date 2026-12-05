@@ -10,8 +10,8 @@ On the home screen, pick one of two options under `Practice range`. Changing the
 
 | Range | Tables | Multipliers | Largest possible answer |
 | --- | --- | --- | --- |
-| `2~9` (basic) | 2–9 | ×1~×9 | `9 × 9 = 81` |
-| `10~19` (extended) | 10–19 | ×1~×19 | `19 × 19 = 361` |
+| `2~9` (basic) | 2–9 | ×1\~×9 | `9 × 9 = 81` |
+| `10~19` (extended) | 10–19 | ×1\~×19 | `19 × 19 = 361` |
 
 - Switching the range starts with every table of that range selected; if the table you were viewing in the times table is not in the new range, the view moves to the first table of that range.
 - Table mastery stars cover the 2–9 tables only, so extended-range practice earns no stars. In the extended range the table chips show table names without stars.

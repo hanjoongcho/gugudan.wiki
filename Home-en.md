@@ -17,7 +17,7 @@ An **offline Android multiplication-table game** for practicing the 2–9 tables
 
 - **Three game modes plus review** — table practice (10 questions), random quiz (10 questions), 60-second time attack, and focused wrong-answer practice started from the notebook.
 - **Two answer inputs** — four choices including the correct answer, or direct input on a 0–9 number pad. Pick the mode for the next game on the home screen.
-- **Two practice ranges** — the basic `2~9` tables (×1~×9) and the extended `10~19` tables (×1~×19, answers up to `19 × 19 = 361`).
+- **Two practice ranges** — the basic `2~9` tables (×1\~×9) and the extended `10~19` tables (×1\~×19, answers up to `19 × 19 = 361`).
 - **Times table (study chart)** — read every expression from `N × 1` to the end of the table on one screen, and start a 10-question practice of that table on the spot.
 - **Wrong-answer notebook** — missed questions are stored permanently in a Room DB and can be solved again, most-missed first.
 - **Table mastery stars** — finish a single table with 10 questions and earn `★☆☆` to `★★★` by accuracy, collecting 24 stars across the 2–9 tables.
