@@ -16,7 +16,7 @@
 | 빌드 | Android Gradle Plugin 9.4.1, Gradle 9.6.0, JDK 17 | `gradle/wrapper/gradle-wrapper.properties`, `app/build.gradle.kts` |
 | SDK | `compileSdk` 37 / `targetSdk` 37 / `minSdk` 26 | `app/build.gradle.kts` |
 | 네임스페이스 | `me.blog.korn123.gugudan` (`applicationId` 동일) | `app/build.gradle.kts` |
-| 버전 | `versionCode` 9 / `versionName` `v0.8.0` (`-PversionCode`·`-PversionName`으로 덮어쓰기 가능) | `app/build.gradle.kts` |
+| 버전 | `versionCode` 10 / `versionName` `v0.9.0` (`-PversionCode`·`-PversionName`으로 덮어쓰기 가능) | `app/build.gradle.kts` |
 | 데이터 | Room 2.8.5 + KSP 2.3.15, DB `gugudan.db`, 버전 4, 테이블 4개 | `data/local/GugudanDatabase.kt` |
 | 설정 | `SharedPreferences` `gugudan_prefs` | `GugudanViewModel.kt`, `data/feedback/FeedbackSettingsRepository.kt`, `data/HallOfFameNicknameRepository.kt` |
 | 피드백 | `SoundPool` + `res/raw/sfx_*.wav`, `VibrationEffect`, `VIBRATE` 권한 | `data/feedback/FeedbackPlayer.kt` |
@@ -241,7 +241,7 @@ class GugudanViewModel @JvmOverloads constructor(
 
 ## 10. 테스트 전략
 
-테스트는 모두 `app/src/test`(JVM)에 있고 `app/src/androidTest` 소스셋과 Compose UI 테스트는 없습니다. 2026-12-05 `origin/main`(커밋 `22446c3`) 기준 **테스트 클래스 24개와 메모리 Fake DAO 4개, `@Test` 137개**입니다.
+테스트는 모두 `app/src/test`(JVM)에 있고 `app/src/androidTest` 소스셋과 Compose UI 테스트는 없습니다. 2026-12-05 `origin/main`(커밋 `aed6a4c`) 기준 **테스트 클래스 24개와 메모리 Fake DAO 4개, `@Test` 137개**입니다.
 
 | 대상 | 방식 | 대표 파일 |
 | --- | --- | --- |
@@ -265,7 +265,7 @@ class GugudanViewModel @JvmOverloads constructor(
 - JDK 17과 Android SDK 플랫폼 37이 필요합니다. `compileSdk`가 37이라 플랫폼이 없으면 빌드가 먼저 실패합니다.
 - 릴리스 서명은 환경 변수 `ANDROID_KEYSTORE_PATH`·`ANDROID_KEYSTORE_PASSWORD`·`ANDROID_KEY_ALIAS`·`ANDROID_KEY_PASSWORD`가 모두 있을 때만 켜지고, 없으면 서명되지 않은 APK가 나옵니다(정상 동작).
 - `.github/workflows/gugudan-release-apk.yml`은 `v*` 태그 푸시(또는 수동 실행) 시 JDK 17·SDK 37을 준비하고 `./gradlew testDebugUnitTest assembleRelease`를 실행한 뒤, `apksigner`로 서명을 검증하고 `app-release.apk`를 GitHub Release에 첨부합니다. 필요한 시크릿은 `KEYSTORE_BASE64`·`KEYSTORE_PASSWORD`·`KEY_ALIAS`·`KEY_PASSWORD` 네 가지입니다.
-- 태그 이름에서 `v`를 뗀 값이 `versionName`이 됩니다(`v0.8.0` → `0.8.0`).
+- 태그 이름에서 `v`를 뗀 값이 `versionName`이 됩니다(`v0.9.0` → `0.9.0`).
 
 ## 12. 이 저장소에 없는 것
 

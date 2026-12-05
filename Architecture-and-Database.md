@@ -16,7 +16,7 @@
 | Build | Android Gradle Plugin 9.4.1, Gradle 9.6.0, JDK 17 | `gradle/wrapper/gradle-wrapper.properties`, `app/build.gradle.kts` |
 | SDK | `compileSdk` 37 / `targetSdk` 37 / `minSdk` 26 | `app/build.gradle.kts` |
 | Namespace | `me.blog.korn123.gugudan` (same `applicationId`) | `app/build.gradle.kts` |
-| Version | `versionCode` 9 / `versionName` `v0.8.0` (overridable with `-PversionCode`·`-PversionName`) | `app/build.gradle.kts` |
+| Version | `versionCode` 10 / `versionName` `v0.9.0` (overridable with `-PversionCode`·`-PversionName`) | `app/build.gradle.kts` |
 | Data | Room 2.8.5 + KSP 2.3.15, DB `gugudan.db`, version 4, four tables | `data/local/GugudanDatabase.kt` |
 | Settings | `SharedPreferences` `gugudan_prefs` | `GugudanViewModel.kt`, `data/feedback/FeedbackSettingsRepository.kt`, `data/HallOfFameNicknameRepository.kt` |
 | Feedback | `SoundPool` + `res/raw/sfx_*.wav`, `VibrationEffect`, `VIBRATE` permission | `data/feedback/FeedbackPlayer.kt` |
@@ -241,7 +241,7 @@ The file is a single `gugudan_prefs`, and key strings live only in `companion ob
 
 ## 10. Test strategy
 
-All tests live in `app/src/test` (JVM); there is no `app/src/androidTest` source set and no Compose UI test. As of `origin/main` (commit `22446c3`) on 2026-12-05 there are **24 test classes plus 4 in-memory fake DAOs, with 137 `@Test` methods**.
+All tests live in `app/src/test` (JVM); there is no `app/src/androidTest` source set and no Compose UI test. As of `origin/main` (commit `aed6a4c`) on 2026-12-05 there are **24 test classes plus 4 in-memory fake DAOs, with 137 `@Test` methods**.
 
 | Target | Approach | Representative files |
 | --- | --- | --- |
@@ -265,7 +265,7 @@ All tests live in `app/src/test` (JVM); there is no `app/src/androidTest` source
 - JDK 17 and Android SDK platform 37 are required. Because `compileSdk` is 37, a missing platform fails the build first.
 - Release signing turns on only when all of `ANDROID_KEYSTORE_PATH`·`ANDROID_KEYSTORE_PASSWORD`·`ANDROID_KEY_ALIAS`·`ANDROID_KEY_PASSWORD` are set; otherwise an unsigned APK is produced, which is expected.
 - `.github/workflows/gugudan-release-apk.yml` runs on a `v*` tag push (or manually), sets up JDK 17 and SDK 37, runs `./gradlew testDebugUnitTest assembleRelease`, verifies the signature with `apksigner`, and attaches `app-release.apk` to the GitHub Release. The required secrets are `KEYSTORE_BASE64`·`KEYSTORE_PASSWORD`·`KEY_ALIAS`·`KEY_PASSWORD`.
-- The tag name minus `v` becomes the `versionName` (`v0.8.0` → `0.8.0`).
+- The tag name minus `v` becomes the `versionName` (`v0.9.0` → `0.9.0`).
 
 ## 12. What this repository does not have
 
