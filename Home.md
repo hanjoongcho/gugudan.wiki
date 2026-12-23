@@ -1,12 +1,15 @@
 **한국어** | [English](Home-en)
 
-# 구구단 (Gugudan) 위키
+# 구구단 게임 (Gugudan) 위키
+
+> **이 위키는 열람용 미러입니다.** 정본(SSOT)은 저장소의 [`docs/`](https://github.com/hanjoongcho/gugudan/tree/main/docs) 문서이며, 이 위키와 저장소 문서가 다르면 저장소 문서가 기준입니다.
 
 2단부터 9단까지, 그리고 도전 범위에서는 10단부터 19단까지 연습하는 **오프라인 안드로이드 구구단 게임**입니다. 서버·계정·네트워크가 없고, 점수·오답·별점·랭킹 기록이 모두 기기 안에 남습니다. 화면 문구는 기기 언어 설정에 따라 한국어와 영어로 자동 전환됩니다.
 
 | 항목 | 내용 |
 | --- | --- |
-| 최신 릴리스 | [v0.9.0](https://github.com/hanjoongcho/gugudan/releases/tag/v0.9.0) (versionCode 10, 2026-12-05) |
+| 최신 릴리스 | [v0.12.0](https://github.com/hanjoongcho/gugudan/releases/tag/v0.12.0) (versionCode 13, 2026-12-23) |
+| 앱 이름 | 한국어 `구구단 게임` · 영어 `Times Table` |
 | 패키지 | `me.blog.korn123.gugudan` |
 | 지원 버전 | Android 8.0 (API 26) 이상 |
 | 기술 스택 | Kotlin 2.4.21 · Jetpack Compose · MVVM · Room |
@@ -26,12 +29,12 @@
 
 ## 위키 목차
 
-| 페이지 | 내용 |
-| --- | --- |
-| [게임 가이드](게임-가이드) | 연습 범위, 답 입력 방식, 게임 모드, 구구단 표, 화면별 사용법, 오답 노트, 소리·진동 설정 |
-| [점수·별점·랭킹 규칙](점수-별점-및-랭킹-규칙) | 점수·콤보 공식, 단별 정복 별점 기준, 60초 타임어택 명예의 전당, 10문제 최단시간 랭킹 규칙 |
-| [아키텍처 및 DB 스키마](아키텍처-및-DB-스키마) | 기술 스택, 저장소·패키지 구조와 계층 규칙, 수동 DI, Room DB v1→v4 테이블·마이그레이션, 테스트 전략, 빌드·CI |
-| [릴리스 히스토리](릴리스-히스토리) | `v0.0.1` \~ `v0.9.0` 릴리스 태그·날짜·주요 변경사항 |
+| 페이지 | 정본 문서 | 내용 |
+| --- | --- | --- |
+| [게임 가이드](게임-가이드) | [`docs/game-guide.ko.md`](https://github.com/hanjoongcho/gugudan/blob/main/docs/game-guide.ko.md) | 연습 범위, 답 입력 방식, 게임 모드, 구구단 표, 화면별 사용법, 오답 노트, 소리·진동 설정 |
+| [점수·별점·랭킹 규칙](점수-별점-및-랭킹-규칙) | [`docs/scoring-stars-and-ranking.ko.md`](https://github.com/hanjoongcho/gugudan/blob/main/docs/scoring-stars-and-ranking.ko.md) | 점수·콤보 공식, 단별 정복 별점 기준, 60초 타임어택 명예의 전당, 10문제 최단시간 랭킹 규칙 |
+| [아키텍처 및 DB 스키마](아키텍처-및-DB-스키마) | [`docs/architecture.ko.md`](https://github.com/hanjoongcho/gugudan/blob/main/docs/architecture.ko.md) | 기술 스택, 저장소·패키지 구조와 계층 규칙, 수동 DI, Room DB v1→v4 테이블·마이그레이션, 테스트 전략, 빌드·CI |
+| [릴리스 히스토리](릴리스-히스토리) | [`docs/release-history.ko.md`](https://github.com/hanjoongcho/gugudan/blob/main/docs/release-history.ko.md) | `v0.0.1` \~ `v0.12.0` 릴리스 태그·날짜·주요 변경사항 |
 
 ## 설치
 
@@ -41,7 +44,7 @@
 
 ## 이 위키의 기준
 
-모든 수치·규칙·날짜는 2026-12-05 기준 `hanjoongcho/gugudan` `origin/main`(커밋 `aed6a4c`)의 실제 코드와 GitHub 릴리스 데이터를 직접 확인해 작성했습니다. 코드와 위키가 어긋나면 코드가 기준입니다.
+이 위키는 저장소 `docs/` 정본 문서를 열람용으로 요약한 미러입니다. 모든 수치·규칙·날짜의 기준은 2026-12-23 `hanjoongcho/gugudan` `origin/main`(커밋 `8ce82fe`, `v0.12.0`)의 코드와 저장소 문서, GitHub 릴리스 데이터입니다. 위키와 저장소 문서가 어긋나면 저장소 문서가 기준입니다.
 
 - 저장소: <https://github.com/hanjoongcho/gugudan>
 - 이슈: <https://github.com/hanjoongcho/gugudan/issues>
